@@ -1,13 +1,525 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dinesh Kumar Ammaiappan | Portfolio</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinesh Kumar Ammaiappan · The Dinesh Line</title>
+<meta name="description" content="Dinesh Kumar Ammaiappan, Procurement & Inventory Manager. Career map, projects and résumé.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* The Dinesh Line v3. Five pages navigated like stops on a line: Map, Stations, Projects, Departures, Contact.
+   One file, two variants: city-neutral (default) and New York (html[data-variant="nyc"]). */
+:root {
+  --bg: #f5f5f2; --white: #ffffff; --sign: #111111; --ink: #111111; --muted: #55554f; --rule: #d9d9d3; --board: #0d0d0d; --flap: #1c1c1c;
+  /* line colours: ink tones carry white text (AA); line tones draw the map */
+  --work: #c92a2a; --work-line: #e03131; --study: #1864ab; --study-line: #1c7ed6; --lead: #237032; --lead-line: #2f9e44; --build: #6741d9;
+  --go: #237032; --yellow: #fcc419;
+  --display: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif; --body: 'Inter', 'Helvetica Neue', Arial, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --hh: 64px;
+  color-scheme: light;
+}
+html[data-variant="nyc"] { --work: #c2410c; --work-line: #ff6319; --study: #0039a6; --study-line: #0039a6; --lead: #007a33; --lead-line: #00933c; --build: #9b2c91; --go: #007a33; --yellow: #fccc0a }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body) }
+@media (pointer: fine) { body, body * { cursor: var(--hand) !important } }
+.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.w { max-width: 1180px; margin: 0 auto }
+:focus-visible { outline: 3px solid var(--study); outline-offset: 2px }
+.bul { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; font: 800 15px var(--display); color: #fff; flex: none }
+.bul.sm { width: 22px; height: 22px; font-size: 12px }
+h2.pt { font: 900 clamp(34px, 5.4vw, 64px)/.95 var(--display); letter-spacing: -.04em; margin: 0 0 10px }
+h3.st { font: 800 clamp(24px, 3vw, 34px)/1.05 var(--display); letter-spacing: -.03em; margin: 0 }
+.lede { color: var(--muted); max-width: 62ch; margin: 8px 0 22px }
+
+/* header: brand + the five pages drawn as stops on a line */
+.sign { background: var(--sign); color: #fff; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 31; background: var(--sign) }
+.sign .w { display: flex; align-items: center; gap: 16px; padding-block: 10px; flex-wrap: wrap }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 17px var(--display); white-space: nowrap; flex-wrap: wrap }
+.brand .fn { font: 500 14px var(--body); color: #c9c9c9; padding-left: 10px; border-left: 1px solid #444 }
+.stopsnav { display: flex; align-items: center; margin-left: auto; position: relative }
+.stopsnav::before { content: ""; position: absolute; left: 14px; right: 14px; top: 13px; height: 4px; background: #3a3a3a }
+.stopsnav a { position: relative; display: grid; justify-items: center; gap: 3px; padding: 0 9px; color: #bdbdbd; text-decoration: none; font: 600 12px var(--body) }
+.stopsnav a i { width: 14px; height: 14px; border-radius: 50%; background: var(--sign); border: 3px solid #8a8a8a; margin-top: 8px }
+.stopsnav a[aria-current="page"] { color: #fff } .stopsnav a[aria-current="page"] i { background: var(--yellow); border-color: var(--yellow) }
+.stopsnav a:hover { color: #fff }
+.tools { display: flex; gap: 8px; align-items: center }
+.tools button, .tools a { font: 600 12px var(--body); color: #ddd; background: none; border: 1px solid #444; border-radius: 999px; padding: 5px 10px; text-decoration: none; cursor: pointer; white-space: nowrap }
+.tools button[aria-pressed="true"] { border-color: var(--yellow); color: var(--yellow) }
+.stripe { height: 6px; background: linear-gradient(90deg, var(--work-line) 0 34%, var(--study-line) 34% 67%, var(--lead-line) 67%) }
+.page[hidden] { display: none }
+section.blk { padding-block: clamp(32px, 5vw, 60px) }
+
+/* page 1 — hero + status */
+.hero .w { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start }
+.arriving { display: inline-flex; align-items: center; gap: 10px; background: var(--sign); color: #fff; padding: 5px 14px 5px 5px; border-radius: 999px; font: 600 14px var(--body) }
+.ava { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: 50% 14%; border: 2px solid var(--yellow); flex: none }
+.hero h1 { font: 900 clamp(44px, 7.4vw, 100px)/.9 var(--display); letter-spacing: -.045em; margin: 18px 0 18px; text-wrap: balance }
+.hero h1 span { color: var(--work) }
+.hero p { margin: 0 0 12px; color: var(--muted); font-size: clamp(17px, 1.6vw, 19px); max-width: 56ch }
+.status { background: var(--white); border: 2px solid var(--sign) }
+.status h2 { margin: 0; background: var(--sign); color: #fff; font: 700 14px var(--display); letter-spacing: .14em; text-transform: uppercase; padding: 11px 14px; display: flex; align-items: center; gap: 10px }
+.blink { width: 10px; height: 10px; border-radius: 50%; background: #40c057; box-shadow: 0 0 0 0 rgba(64,192,87,.6); animation: blink 1.4s infinite }
+@keyframes blink { 0% { box-shadow: 0 0 0 0 rgba(64,192,87,.6); opacity: 1 } 50% { opacity: .35 } 100% { box-shadow: 0 0 0 8px rgba(64,192,87,0); opacity: 1 } }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--rule) }
+.srow:first-of-type { border-top: 0 }
+.srow span { font-size: 14.5px; line-height: 1.35 }
+.srow b { font: 800 26px/1 var(--display); letter-spacing: -.02em; color: var(--go); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
+
+/* map */
+.maphead { display: flex; align-items: end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 12px }
+.ctrl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.seg { display: inline-flex; border: 1.5px solid var(--sign); border-radius: 999px; overflow: hidden }
+.seg button { font: 600 13px var(--body); background: var(--white); color: var(--ink); border: 0; padding: 6px 12px; cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--sign); color: #fff }
+.ltog { display: inline-flex; align-items: center; gap: 7px; font: 600 13px var(--body); background: var(--white); border: 1.5px solid var(--sign); padding: 4px 11px 4px 4px; border-radius: 999px; cursor: pointer; color: var(--ink) }
+.ltog[aria-pressed="false"] { opacity: .45; border-style: dashed }
+.mapbox { background: var(--white); border: 2px solid var(--sign); overflow-x: auto; -webkit-overflow-scrolling: touch }
+.mapbox svg { display: block; min-width: 900px; width: 100%; height: auto }
+.mapbox .sx { cursor: pointer } .mapbox .sx:hover .lb, .mapbox .sx:focus .lb { fill: #fff8db } .mapbox .sx:focus { outline: none } .mapbox .sx:focus circle { stroke: var(--study) }
+.maphint { font-size: 13px; color: var(--muted); margin-top: 8px }
+.lanegone { display: none }
+/* strip view */
+.strip { min-width: 860px; padding: 18px 18px 8px }
+.srowl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 18px }
+.srowl .ln { display: flex; align-items: center; gap: 8px; font: 700 14px var(--display); padding-top: 6px }
+.track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr) }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 10px; background: var(--c); border-radius: 5px }
+.stn { position: relative; display: grid; justify-items: start; gap: 4px; padding-right: 10px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer }
+.stn i { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 5px solid var(--sign); margin-top: 5px }
+.stn b { font: 700 14px/1.2 var(--display) } .stn span { font: 500 11.5px var(--mono); color: var(--muted) }
+.stn:hover b { text-decoration: underline }
+
+/* segment overview */
+.segs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--white); border: 2px solid var(--sign) }
+.sg { padding: 20px; border-left: 1px solid var(--rule) } .sg:first-child { border-left: 0 }
+.sg .big { font: 900 44px/1 var(--display); letter-spacing: -.04em; color: var(--c) }
+.sg h4 { font: 800 19px var(--display); margin: 6px 0 8px }
+.sg ul { margin: 0; padding-left: 18px } .sg li { margin: 4px 0; font-size: 15px }
+.charts { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-top: 16px }
+.chartbox { background: var(--white); border: 2px solid var(--sign); padding: 18px }
+.chartbox h4 { margin: 0 0 12px; font: 800 18px var(--display) }
+.chartbox svg { width: 100%; height: auto; display: block }
+svg text { font-family: var(--body) } .ax { font-size: 11px; fill: var(--muted) } .cl { font-size: 13px; fill: var(--ink) } .cv { font: 700 13px var(--mono); fill: var(--ink) }
+.dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: center }
+.dleg { display: grid; gap: 8px; font-size: 14px } .dleg div { display: flex; gap: 10px; align-items: center } .dleg i { width: 12px; height: 12px; border-radius: 50% } .dleg b { margin-left: auto; font-family: var(--mono) }
+
+/* page 2 — stations */
+.subbar { position: sticky; top: var(--hh); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--rule) }
+.subbar .w { display: flex; align-items: center; gap: 10px; padding-block: 10px }
+.subbar button { font: 600 14px var(--body); background: var(--white); border: 1.5px solid var(--sign); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--ink) }
+.subbar .x { margin-left: auto; width: 36px; height: 36px; padding: 0; font-size: 18px; line-height: 1 }
+.subbar span { font: 600 13px var(--body); color: var(--muted) }
+.stops { display: grid; gap: 16px }
+.stop { display: grid; grid-template-columns: 140px minmax(0, 1fr) 46px; background: var(--white); border: 2px solid var(--sign); scroll-margin-top: calc(var(--hh) + 70px); transition: box-shadow .3s }
+.stop[hidden] { display: none }
+.stop.hit { box-shadow: 0 0 0 4px var(--yellow) }
+.stop .when { background: var(--c); color: #fff; padding: 16px 14px; font: 700 14px/1.3 var(--display); display: flex; flex-direction: column; gap: 10px }
+.stop .when .bul { background: #fff; color: var(--c) }
+.stop .kind { background: var(--c); color: #fff; display: grid; place-items: center; font: 800 12px var(--display); letter-spacing: .22em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); padding: 12px 0 }
+.stop .body { padding: 16px 20px 18px }
+.stop .name { font: 800 clamp(22px, 2.6vw, 28px)/1.1 var(--display); letter-spacing: -.02em }
+.stop .role { font-weight: 600; margin: 4px 0 2px } .stop .meta { color: var(--muted); font-size: 14px }
+.stop ul { margin: 10px 0 0; padding-left: 18px } .stop li { margin: 4px 0 }
+.transfers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule) }
+.transfers small { width: 100%; font: 700 11px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.tx { font: 600 13px var(--body); display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1.5px solid var(--sign); padding: 4px 10px 4px 4px; border-radius: 999px; cursor: pointer; color: var(--ink) }
+.tx:hover { background: var(--yellow) }
+
+/* page 3 — projects with slides */
+.pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.pc { background: var(--white); border: 2px solid var(--sign); padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column }
+.pc img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; border-bottom: 2px solid var(--sign) }
+.pc .in { padding: 14px 16px 16px; display: grid; gap: 4px }
+.pc .k { font: 900 26px/1 var(--display); letter-spacing: -.03em; color: var(--work) }
+.pc b { font: 700 16px/1.25 var(--display) } .pc span { font-size: 13.5px; color: var(--muted) }
+.pc:hover { box-shadow: 6px 6px 0 var(--sign) }
+.ghead { display: flex; align-items: center; gap: 10px; margin: 26px 0 12px; font: 800 18px var(--display) }
+
+/* page 4 — departures with frozen controls and column heads */
+.boardpage { background: var(--board); color: #fff; min-height: 70vh }
+.boardpage .lede { color: #b4b4b4 }
+.frozen { position: sticky; top: var(--hh); z-index: 15; background: var(--board); padding-top: 12px }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 12px }
+.filters button { font: 600 13px var(--body); color: #fff; background: transparent; border: 1px solid #555; padding: 6px 12px; border-radius: 999px; cursor: pointer }
+.filters button[aria-pressed="true"] { background: var(--yellow); color: #111; border-color: var(--yellow) }
+.grid4 { display: grid; grid-template-columns: 60px minmax(0, 1fr) 170px 80px; gap: 0 14px; align-items: center }
+.dhead { font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--yellow); padding: 9px 0; border-bottom: 1px solid #444 }
+.drow { padding: 11px 0; border-bottom: 1px solid #222; cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; color: #fff; font: inherit; text-align: left; width: 100% }
+.drow:hover, .drow:focus-visible { background: #171717 }
+.drow .t b { display: block; font-weight: 600 } .drow .t span { color: #a3a3a3; font-size: 13px }
+.flaps { display: inline-flex; gap: 2px; font: 700 15px var(--mono); color: var(--yellow); white-space: nowrap; flex-wrap: nowrap }
+.flaps span { background: var(--flap); min-width: 1.05em; text-align: center; padding: 3px 0; border-radius: 2px; box-shadow: inset 0 -1px 0 #000, inset 0 1px 0 #2a2a2a }
+.drow .sl { font: 600 13px var(--mono); color: #cfcfcf }
+.boardnote { color: #9a9a9a; font-size: 13px; padding: 14px 0 0 }
+
+/* page 5 — contact */
+.contact .w { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: center }
+.copy { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.copy button { font: 700 14px var(--body); background: var(--sign); color: #fff; border: 0; padding: 12px 16px; border-radius: 10px; cursor: pointer }
+.copy code { font: 500 15px var(--mono); user-select: all; background: var(--white); border: 1px solid var(--rule); padding: 10px 12px; border-radius: 8px }
+.copied { color: var(--go); font-weight: 600; font-size: 14px }
+.cdl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-top: 16px } .cdl dt { color: var(--muted); font-size: 14px } .cdl dd { margin: 0; user-select: all }
+.card { max-width: 500px; width: 100%; box-shadow: 0 30px 50px -24px rgba(0,0,0,.45) }
+/* New York: MetroCard */
+.mc { aspect-ratio: 1.586; border-radius: 18px; padding: 22px; color: #111; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, var(--yellow) 0 58%, #f2b705 58% 60%, var(--study) 60% 100%) }
+.mc .top { display: flex; justify-content: space-between; align-items: start; font: 800 22px var(--display) } .mc .top small { font: 600 11px var(--mono); letter-spacing: .1em; display: block }
+.mc .det { font: 600 14px/1.5 var(--body); max-width: 48% } .mc .det b { font: 800 17px var(--display); display: block }
+/* neutral: boarding pass */
+.bp { background: var(--white); border-radius: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 120px; overflow: hidden; border: 2px solid var(--sign) }
+.bp .main { padding: 18px 20px } .bp .stub { border-left: 2px dashed var(--sign); padding: 18px 14px; background: var(--bg); display: grid; align-content: space-between; gap: 10px }
+.bp small { display: block; font: 700 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
+.bp .route { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; font: 900 34px/1 var(--display); letter-spacing: -.03em }
+.bp .route i { flex: 1; height: 4px; background: var(--work); position: relative } .bp .route i::after { content: ""; position: absolute; right: -2px; top: -5px; border: 7px solid transparent; border-left-color: var(--work); border-right: 0 }
+.bp .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; font: 600 14px var(--body) }
+.bp .bar { height: 54px; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 4px, #111 4px 5px, transparent 5px 8px) }
+.contact .w.also { margin-top: 34px; padding-top: 16px; border-top: 2px solid var(--sign); display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.also b { font: 800 15px var(--display); margin-right: 6px }
+.contact .w.also .tx { flex: none; text-decoration: none }
+.contact .w.dlwork { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; margin-top: 26px; padding: 20px 22px; background: var(--white); border: 2px solid var(--sign) }
+.dlwork p { margin: 6px 0 0; color: var(--muted); max-width: 62ch }
+.dlbtn { font: 700 15px var(--body); background: var(--work); color: #fff; padding: 14px 18px; border-radius: 10px; text-decoration: none; white-space: nowrap }
+.mc .ph { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 14%; border: 3px solid #111 }
+@media (max-width: 620px) {
+  .contact .w.dlwork { grid-template-columns: minmax(0, 1fr) }
+  .sign .w { gap: 4px 10px; padding-block: 8px 6px }
+  .brand { font-size: 15px; gap: 8px } .brand .bul { width: 24px; height: 24px; font-size: 12px }
+  .brand .fn { font-size: 12px; padding-left: 8px }
+  .tools { display: none }
+  .stopsnav a { font-size: 11px } .stopsnav a i { margin-top: 4px } .stopsnav::before { top: 9px }
+}
+footer { border-top: 1px solid var(--rule); padding-block: 18px; color: var(--muted); font-size: 13px }
+footer .w { display: flex; justify-content: space-between; gap: 6px 24px; flex-wrap: wrap }
+footer .credit { color: var(--ink); font-weight: 600 }
+
+/* project dialog */
+dialog { border: 0; padding: 0; width: min(1000px, 96vw); max-height: 92vh; background: var(--bg); color: var(--ink) }
+dialog::backdrop { background: rgba(0,0,0,.72) }
+.dh { background: var(--sign); color: #fff; display: flex; align-items: center; gap: 12px; padding: 12px 16px; position: sticky; top: 0; z-index: 2 }
+.dh b { font: 700 17px var(--display) } .dh button { margin-left: auto; font: 600 13px var(--body); background: none; border: 1px solid #555; color: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer }
+.db { padding: 20px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; overflow: auto; max-height: calc(92vh - 56px) }
+.db.solo { grid-template-columns: minmax(0, 1fr) }
+.db.solo .txt { max-width: 72ch }
+.car { position: relative; background: #000; aspect-ratio: 16/9 }
+.car img { width: 100%; height: 100%; object-fit: contain; display: block }
+.car button { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 18px; cursor: pointer }
+.car .p { left: 10px } .car .n { right: 10px }
+.ct { font: 600 13px var(--mono); color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.thumbs { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px }
+.thumbs img { width: 84px; aspect-ratio: 16/9; object-fit: cover; border: 2px solid transparent; cursor: pointer; flex: none }
+.thumbs img[aria-current="true"] { border-color: var(--work) }
+.txt .big { font: 900 44px/1 var(--display); letter-spacing: -.03em; color: var(--work) }
+.txt .kl { color: var(--muted) } .txt p { font-size: 16.5px } .txt .tag { color: var(--muted); font-size: 14px }
+.visit { display: inline-block; margin-top: 6px; font: 700 15px var(--body); background: var(--sign); color: #fff; padding: 12px 16px; border-radius: 10px; text-decoration: none }
+
+@media (max-width: 900px) {
+  .hero .w, .contact .w, .db, .charts { grid-template-columns: minmax(0, 1fr) }
+  .segs { grid-template-columns: minmax(0, 1fr) } .sg { border-left: 0; border-top: 1px solid var(--rule) } .sg:first-child { border-top: 0 }
+  .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .stopsnav { margin-left: 0; width: 100%; justify-content: space-between } .stopsnav a { padding: 0 2px }
+}
+@media (max-width: 620px) {
+  .stop { grid-template-columns: minmax(0, 1fr) 34px } .stop .when { grid-column: 1 / -1; flex-direction: row; align-items: center } .stop .kind { grid-row: 2; grid-column: 2 }
+  .pgrid { grid-template-columns: minmax(0, 1fr) } .grid4 { grid-template-columns: 34px minmax(0, 1fr) auto } .hide-s { display: none }
+  .dl { grid-template-columns: 120px minmax(0, 1fr) } .bp { grid-template-columns: minmax(0, 1fr) } .bp .stub { border-left: 0; border-top: 2px dashed var(--sign) }
+  .tools .lbl { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .blink { animation: none } .stop { transition: none } }
+</style>
+</head>
+<body>
+<header class="sign pad" id="hdr"><div class="w">
+  <div class="brand"><span class="bul" style="background:var(--work)">D</span>The Dinesh Line<span class="fn">Dinesh Kumar Ammaiappan</span></div>
+  <nav class="stopsnav" aria-label="Pages" id="nav"></nav>
+</div></header>
+<div class="stripe"></div>
+
+<!-- PAGE 1 · MAP -->
+<div class="page" id="p-map">
+  <section class="blk hero pad"><div class="w">
+    <div>
+      <span class="arriving"><img class="ava" src="dinesh.jpg" alt=""><span>Now arriving: Procurement &amp; Inventory Manager, Andy Pharmacy</span></span>
+      <h1 id="headline"></h1>
+      <p id="now"></p><p id="studied"></p>
+    </div>
+    <div class="status" aria-label="Status"><h2><span class="blink" aria-hidden="true"></span>Status</h2><div id="status"></div></div>
+  </div></section>
+
+  <section class="blk pad" style="padding-top:0"><div class="w">
+    <div class="maphead"><h3 class="st">Route map</h3>
+      <div class="ctrl"><span id="ltogs" class="ctrl"></span></div></div>
+    <div class="mapbox" id="mapbox"></div>
+    <div class="maphint">Each stop sits at its real date. Tap any station to open it, and use the line buttons to show or hide a line. On a phone, swipe the map sideways.</div>
+  </div></section>
+
+  <section class="blk pad" style="padding-top:0"><div class="w">
+    <h3 class="st">Segment overview</h3><p class="lede">Three lines of business.</p>
+    <div class="segs" id="segs"></div>
+    <div class="charts"><div class="chartbox"><h4>Research holdings by discipline</h4><div id="bars"></div></div><div class="chartbox"><h4>By programme</h4><div class="dl"><div id="donut"></div><div class="dleg" id="dleg"></div></div></div></div>
+  </div></section>
+</div>
+
+<!-- PAGE 2 · STATIONS -->
+<div class="page" id="p-stations" hidden>
+  <div class="subbar pad"><div class="w"><button type="button" id="backmap">← Back to map</button><span id="subnote">All stations, newest first</span><button type="button" class="x" id="totop" aria-label="Back to the top of the stations page">×</button></div></div>
+  <section class="blk pad"><div class="w">
+    <h2 class="pt">Stations</h2><p class="lede">Every role, degree and leadership post, newest first. Project transfers open the work I did at that stop.</p>
+    <div class="stops" id="stoplist"></div>
+  </div></section>
+</div>
+
+<!-- PAGE 4 · DEPARTURES -->
+<div class="page boardpage" id="p-departures" hidden>
+  <section class="blk pad" style="padding-top:28px"><div class="w">
+    <h2 class="pt">Departures</h2><p class="lede">Every project I've worked on, with its headline number. Select a project to read about it and page through its slides. The filters and column headings stay pinned while you scroll.</p>
+    <div class="frozen"><div class="filters" id="filters"></div>
+      <div class="grid4 dhead"><span>Line</span><span>Project</span><span>Headline</span><span class="hide-s">Slides</span></div></div>
+    <div id="dep"></div>
+    <div class="boardnote">My side builds, DCodes and Hudson Marine Bot, are linked on the Contact page.</div>
+  </div></section>
+</div>
+
+<!-- PAGE 5 · CONTACT -->
+<div class="page" id="p-contact" hidden>
+  <section class="blk contact pad"><div class="w">
+    <div><h2 class="pt" id="ctitle"></h2><p class="lede" id="targets"></p>
+      <div class="copy"><code id="mail"></code><button type="button" id="copybtn">Copy email</button><span class="copied" id="copied" role="status"></span></div>
+      <dl class="cdl" id="cdl"></dl></div>
+    <div class="card" id="cardslot"></div>
+  </div>
+  <div class="w also" id="also"></div>
+  <div class="w dlwork"><div><h3 class="st">Download my work</h3><p>A one-file summary of my experience, results, research and certifications, laid out as a purchase order. Text only, ready to save or print like a résumé.</p></div>
+    <a class="dlbtn" href="dinesh-ammaiappan-resume.pdf" target="_blank" rel="noopener">Download résumé · PDF ↓</a></div></section>
+</div>
+<footer class="pad"><div class="w" id="foot"></div></footer>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><span class="bul sm" style="background:var(--build)">P</span><b id="dt"></b><button type="button" id="close">Close</button></div><div class="db" id="db"></div></dialog>
+
+<script src="data.js"></script>
+<script>
+const D = window.DK, $ = id => document.getElementById(id), P = id => D.projects.find(p => p.id === id)
+const NYC = document.documentElement.dataset.variant === 'nyc'
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const V = NYC
+  ? { headline: 'Coimbatore to <span>New York</span>, one stop at a time.', next: 'Next: your team', ctitle: 'Next stop: your team.', foot: 'Line colours follow New York subway conventions: orange for work, blue for education, green for leadership, purple for project transfers.' }
+  : { headline: 'Coimbatore to <span>the world</span>, one stop at a time.', next: 'Next: your city', ctitle: 'Next stop: your city.', foot: 'Red for work, blue for education, green for leadership, violet for project transfers.' }
+
+// ---------- first-person, plain-language copy for this page ----------
+const PLAIN = {
+  antidepressant: ['10 yrs', 'of pharmacy dispensing data', 'On my own time, I took ten years of dispensing records for the 200 most-dispensed drugs and cleaned them into one consistent dataset covering six antidepressants. I then compared every year against 2015 to show how use really changed: it rose steadily after 2018, and some medicines, like Escitalopram 10mg, nearly doubled their share. The findings feed straight back into what we stock.'],
+  andybot: ['Live', 'medicine-information website', 'A website I built that answers everyday questions about medicines in plain language, using FDA and NIH drug information. It is designed for patients and pharmacy staff alike.'],
+  codevibe: ['Build', 'web tools & live demos', 'DCodes, my builds line: small web tools with live demos and free code downloads, which I design and build end to end.'],
+  hudson: ['Build', 'tide, current and weather', 'A tide, current and weather tool for the Hudson River, with a page for planning time on the water.'],
+  hm: ['105,542', 'sales records cleaned and analysed', 'I cleaned a large H&M sales file of more than 100,000 rows and built prediction models to see which products would keep selling well from one year to the next. The answer pointed to leading with ladieswear, growing fashionable menswear and favouring darker colours.'],
+  amazon: ['17 → 6', 'factors narrowed to what matters', "Using Python, I studied Amazon product data to understand what drives a product's star rating. I narrowed 17 possible factors down to the six that matter most, such as price, number of reviews and stock levels. Almost half the products carried a perfect five-star rating."],
+  diamonds: ['~94%', 'of the detail kept in two scores', 'I condensed a diamonds dataset full of overlapping measurements into two summary scores that still explain about 94% of the differences between stones. Carat weight tracked price very closely, and the stock leaned heavily toward cheaper stones, so I recommended shifting toward higher-grade inventory.'],
+  thanksgiving: ['1,058', 'people surveyed and grouped', 'I grouped more than a thousand survey respondents by age, region, income and how they celebrate. Nearly everyone celebrates, and the most engaged group was suburban households aged 30 to 44 in the South-Atlantic states, which is useful for retail and travel planning.'],
+  sales: ['45', 'stores forecast', 'As lead analyst on a team of five, I modelled weekly sales for 45 stores against inflation, unemployment and the weather, then forecast 2013–14 sales by store type in Tableau. The largest store type earned the most and was the most sensitive to price changes.'],
+  target: ['5 yrs', 'of finances and customer ratings', "I reviewed five years of Target's finances alongside customer-satisfaction ratings and compared them with two major competitors. The work also showed that higher advertising spend went hand in hand with higher sales."],
+  roots: ['₹62.42cr', 'total assets, up from ₹31.89cr', "I studied five years of Roots Industries' published accounts to judge how healthy and efficient the company was. Its assets roughly doubled and its long-term position was sound, but I flagged weak use of day-to-day cash and operating efficiency."],
+  gvg: ['5 yrs', 'financial health check', "A five-year health check of a paper mill's finances. It could comfortably cover its short-term bills and relied less on borrowing over time, though profits moved up and down. I recommended higher dividends and cutting losses on half-finished stock."],
+  essemm: ['₹82.8M', 'net profit, up from ₹23.2M', 'I studied how a textile manufacturer managed its everyday money over five years, combining its accounts with interviews with management. Profits more than tripled, but its ready cash was shrinking, so I recommended tighter cash management.'],
+  ing: ['150', 'investors surveyed', 'During my finance internship I surveyed 150 mutual-fund investors about how they choose where to put their money. Most relied on financial advisors, preferred equity funds and picked funds mainly on past performance.'],
+  crocs: ['$884.2M', 'quarterly revenue analysed', 'I mapped how Crocs finds, wins and keeps customers, compared its strengths and weaknesses with a leading rival, and connected that brand picture to its finances, including $884.2 million in revenue in a single quarter.'],
+  macys: ['72%', 'of sales from loyalty members', "I studied Macy's loyalty programme, where rewards members bring in 72% of sales, and mapped the customer journey from first awareness to loyal advocate. I proposed a co-branded credit card and an upgraded rewards programme."],
+  ritu: ['40%', 'of demand is bridal', 'I analysed who buys from the Indian label Ritu Kumar and why. Bridal wear is 40% of demand, followed by festive, party and office wear. I reviewed how it sells in its shops, on its own website and through marketplaces, and recommended expanding into menswear and home.'],
+  levis: ['4', 'research methods in one plan', "Before collecting any data, I designed a step-by-step plan to study Levi's brand performance and sustainability, combining four research methods with a staged timeline."],
+  lv: ['Plan', 'for an eco-friendly luxury line', "I audited Louis Vuitton's brand, pricing and distribution, then built a full launch plan for an eco-friendly luxury line, from materials and suppliers to staff training and the measures for tracking success."],
+  ragbone: ['$95–2,000', 'price range I documented', 'I visited the Rag & Bone flagship in New York and studied it in person: the store design, staff knowledge, product range and pricing, and standout services like free lifetime repairs and a 30-day price guarantee.'],
+  mediaplan: ['Media', 'multi-channel advertising plan', "A media plan for Macy's that decides which audiences to reach on which channels, judged by the sales each advertising dollar brings back."],
+  grasp: ['120', 'shoppers surveyed', 'I surveyed 120 shoppers to understand what keeps them coming back to a clothing store. Good service, a strong brand image and in-store technology all made customers more satisfied and more loyal.'],
+  bigbazaar: ['48%', 'said career growth keeps them', 'I surveyed 100 employees of a large retail chain about why staff stay or leave. Satisfaction, pay and benefits clearly went together with staying, and almost half said career opportunities mattered most. I recommended better growth paths, recognition and training.'],
+  vasantha: ['75', 'employees across 6 departments', 'I studied the working climate at a 75-person manufacturer across six departments. Stress was strongly linked to heavy workloads, and staff took up new technology more readily when managers encouraged it.'],
+  celebrity: ['63%', 'choose the product over the star', 'I asked 100 consumers how celebrity ads affect what they buy. Celebrities help people remember a brand, but 63% said the product itself matters more than who promotes it.'],
+  learning: ['~127', 'students compared', 'With a team of five, I compared how well about 127 students learn online versus in a classroom. In-person classes came out clearly ahead on motivation, accountability and interaction.'],
+  ideathon: ['4-part', 'plan to curb digital addiction', 'A team-of-four competition project on how social media affects mental health. We surveyed screen time and behaviour, then proposed a four-part plan: parental controls, screen-time limits, digital mindfulness and safer reporting.'],
+}
+const pj = id => { const p = P(id), [kpi, kpiL, one] = PLAIN[id]; return { ...p, kpi, kpiL, one } }
+const LINKS = { andybot: 'https://andybot.dineshka.com/', codevibe: 'https://dcodes.dineshka.com/', hudson: 'https://dcodes.dineshka.com/hudson-marine-bot/' }
+const SIDE = ['codevibe', 'hudson']
+const WORK_PTS = {
+  'Andy Pharmacy': [
+    'I own procurement and inventory across four sister pharmacies, with about $500K of stock at each site',
+    'I manage 1,000+ prescription and 500+ over-the-counter products and keep inventory accuracy around 98%',
+    'I place about 150 purchase orders per location each month across 3 primary, 12 secondary and 20+ backup vendors',
+    'I built a bulk-buying approach for fast-moving items that cut unit costs about 15% without running out of stock',
+    'I moved reordering from reacting to shortages to planning around how fast items sell and when they expire',
+    'I lead two inventory analysts, with zero compliance violations',
+  ],
+  'Sravn Financial Services': ['Surveyed 150 mutual-fund investors on how they choose funds', 'Found most prefer equity funds and pick mainly on past performance', 'Shared the findings with the firm to shape its scheme offers'],
+}
+
+// ---------- stations ----------
+const LINES = { W: { c: 'var(--work)', line: 'var(--work-line)', n: 'Work' }, E: { c: 'var(--study)', line: 'var(--study-line)', n: 'Education' }, L: { c: 'var(--lead)', line: 'var(--lead-line)', n: 'Leadership' } }
+const TX = { 'Andy Pharmacy': ['antidepressant', 'andybot'], 'Metal Shapes': ['roots', 'essemm'], 'Sravn Financial Services': ['ing'],
+  'M.S. Consumer Analytics (Statistics)': ['hm', 'amazon', 'diamonds', 'thanksgiving', 'sales', 'target', 'crocs', 'macys', 'ritu', 'levis', 'lv', 'ragbone', 'mediaplan', 'grasp'],
+  'B.Com. Computer Applications & Finance': ['gvg', 'bigbazaar', 'vasantha', 'celebrity', 'learning', 'ideathon'] }
+const stations = [
+  ...D.work.map((w, i) => ({ id: 'w' + i, L: 'W', name: w.org, role: w.role, from: w.from, to: w.to, y: w.y0, place: w.place, kind: w.kind, pts: WORK_PTS[w.org] || w.points, note: w.note, tx: TX[w.org] || [] })),
+  ...D.education.map((e, i) => ({ id: 'e' + i, L: 'E', name: e.school, role: e.degree, from: e.from, to: e.to, y: e.y0, place: e.place, kind: 'Degree', pts: [`GPA ${e.gpa}`, e.note], tx: TX[e.degree] || [] })),
+  ...D.campus.map((c, i) => ({ id: 'l' + i, L: 'L', name: c.org, role: c.role, from: c.from, to: c.to, y: c.y0, place: c.place, kind: 'Leadership', pts: c.points, tx: [] })),
+]
+const on = { W: true, E: true, L: true }
+
+// ---------- page 1 ----------
+$('headline').innerHTML = V.headline
+$('now').textContent = 'I run procurement and inventory for a group of four pharmacies in the New York area, where I decide what we buy, from whom and when, and back each decision with data.'
+$('studied').textContent = 'I studied consumer analytics with a statistics focus (M.S., LIM College, New York) and commerce with computer applications and finance (B.Com., PSG College, Coimbatore).'
+$('status').innerHTML = D.stats.slice(0, 5).map(s => `<div class="srow"><span>${s.l}</span><b>${s.pre || ''}${s.v.toLocaleString()}${s.suf || ''}</b></div>`).join('')
+$('ltogs').innerHTML = Object.entries(LINES).map(([k, l]) => `<button type="button" class="ltog" data-line="${k}" aria-pressed="true"><span class="bul sm" style="background:${l.c}">${k}</span>${l.n}</button>`).join('')
+
+// timeline view: one band per line; labels sit in rows under their stop so nothing overlaps
+function timeline() {
+  const W = 1140, x0 = 150, x1 = W - 120, t0 = 2019, t1 = 2027.2, X = y => x0 + (y - t0) / (t1 - t0) * (x1 - x0)
+  const ch = 7.1, labW = s => Math.max(s.label.length, (s.from + ' – ' + s.to).length * .86) * ch + 18
+  let y = 44, body = '', axis = ''
+  for (let t = 2019; t <= 2027; t++) axis += `<text class="ax" x="${X(t)}" y="24" text-anchor="middle">${t}</text>`
+  const grid = []
+  for (const k of ['W', 'E', 'L']) {
+    if (!on[k]) continue
+    const list = stations.filter(s => s.L === k).sort((a, b) => a.y - b.y).map(s => ({ ...s, label: k === 'W' ? s.name : s.role.replace(' (Statistics)', '').replace('B.Com. ', 'B.Com. ') }))
+    const rowsRight = []; list.forEach(s => { const w = labW(s); let left = X(s.y) - 10; if (left + w > W - 8) left = W - 8 - w; let r = 0; while ((rowsRight[r] ?? -1e9) > left - 12) r++; rowsRight[r] = left + w; s._r = r; s._left = left; s._w = w })
+    const rows = Math.max(1, rowsRight.length), lineY = y + 34, bandH = 56 + rows * 50
+    body += `<g data-lane="${k}"><rect x="0" y="${y}" width="${W}" height="${bandH}" fill="${k === 'E' ? '#fafaf8' : '#fff'}"/>
+      <g transform="translate(16 ${lineY - 12})"><circle cx="12" cy="12" r="12" style="fill:${LINES[k].c}"/><text x="12" y="16.5" text-anchor="middle" style="font:800 12px var(--display);fill:#fff">${k}</text><text x="32" y="17" style="font:800 15px var(--display);fill:#111">${LINES[k].n}</text></g>`
+    const xs = list.map(s => X(s.y)); if (k === 'W') { xs.unshift(X(2019.05)); xs.push(X(2026.84)) }
+    body += `<path d="M${Math.min(...xs)} ${lineY} H${Math.max(...xs)}" style="stroke:${LINES[k].line}" stroke-width="10" stroke-linecap="round" fill="none"/>`
+    if (k === 'W') body += `<circle cx="${X(2019.05)}" cy="${lineY}" r="8" fill="#fff" stroke="#111" stroke-width="4"/><text class="ax" x="${X(2019.05)}" y="${lineY - 16}" text-anchor="middle" style="font-weight:600;fill:#111">Coimbatore</text>
+      <path d="M${X(2026.84)} ${lineY} H${X(2027.15)}" style="stroke:${LINES.W.line}" stroke-width="10" stroke-dasharray="3 9" stroke-linecap="round"/>
+      <g><rect x="${X(2027.15) + 4}" y="${lineY - 15}" width="104" height="30" rx="15" fill="#111"/><text x="${X(2027.15) + 56}" y="${lineY + 5}" text-anchor="middle" style="font:800 12.5px var(--display);fill:var(--yellow)">${V.next}</text></g>
+      <circle cx="${X(2024)}" cy="${lineY}" r="12" style="fill:var(--yellow)" stroke="#111" stroke-width="3" id="train"/>`
+    // leaders first, so every label box drawn afterwards covers any line that runs behind it
+    for (const s of list) body += `<path d="M${X(s.y)} ${lineY} V${lineY + 34 + s._r * 50 + 6}" stroke="#bdbdb6" stroke-width="1.5" fill="none"/>`
+    for (const s of [...list].sort((p, q) => p._r - q._r)) {
+      const x = X(s.y), ly = lineY + 34 + s._r * 50
+      body += `<g class="sx" tabindex="0" role="link" data-go="${s.id}" aria-label="${s.label}, ${s.from} to ${s.to}. Open station">
+        <rect class="lb" x="${s._left}" y="${ly - 2}" width="${s._w}" height="42" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+        <text x="${s._left + 9}" y="${ly + 16}" style="font:700 13px var(--display);fill:#111">${s.label}</text>
+        <text x="${s._left + 9}" y="${ly + 32}" style="font:500 11px var(--mono);fill:#55554f">${s.from} – ${s.to}</text>
+        ${k === 'W' && s.y === 2024 ? '' : `<circle cx="${x}" cy="${lineY}" r="9" fill="#fff" stroke="#111" stroke-width="4.5"/>`}</g>`
+    }
+    y += bandH + 6; grid.push(lineY)
+  }
+  let lines = ''; for (let t = 2019; t <= 2027; t++) lines += `<line x1="${X(t)}" x2="${X(t)}" y1="34" y2="${y}" stroke="#ececE6"/>`
+  return `<svg viewBox="0 0 ${W} ${y + 6}" role="img" aria-label="Route map on a timeline, 2019 to today">${lines}${axis}${body}</svg>`
+}
+const drawMap = () => { $('mapbox').innerHTML = timeline() }
+
+// segment overview + charts (same data as the annual report)
+const a = D.andy
+$('segs').innerHTML = [
+  { c: 'var(--work)', big: `${a.sites} sites`, t: 'Procurement operations', items: [`${a.posPerSiteMonth} purchase orders per site each month`, `${a.vendors.primary} primary · ${a.vendors.secondary} secondary · ${a.vendors.backup} backup vendors`, `${a.inventoryPerSite} in stock per site`, `${a.analysts} inventory analysts supervised`] },
+  { c: 'var(--study)', big: `${D.projects.filter(p => p.area !== 'Builds').length} studies`, t: 'Analytics & research', items: ['Regression, LDA, PCA, clustering', 'Forecasting and time series', 'Financial-statement analysis', 'Primary survey research'] },
+  { c: 'var(--lead)', big: '1,600+', t: 'Leadership & builds', items: ['Students in the PSG structure I led', '150+ incoming students oriented at LIM', 'AndyBot, DCodes and Hudson Marine Bot', 'Guide-in-Training; intermediate kayaker and paddleboarder'] },
+].map(s => `<div class="sg" style="--c:${s.c}"><div class="big">${s.big}</div><h4>${s.t}</h4><ul>${s.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('')
+;(() => {
+  const ar = D.areas().map(x => ({ x, n: D.projects.filter(p => p.area === x).length })).sort((p, q) => q.n - p.n)
+  const top = Math.ceil(Math.max(...ar.map(r => r.n)) / 2) * 2, W = 560, L = 150, R = 40, rh = 40, cols = ['var(--work)', 'var(--study)', 'var(--lead)', 'var(--build)', '#55554f']
+  $('bars').innerHTML = `<svg viewBox="0 0 ${W} ${ar.length * rh + 26}" role="img" aria-label="Projects by discipline">${Array.from({ length: top / 2 + 1 }, (_, i) => { const t = i * 2, x = L + t / top * (W - L - R); return `<line x1="${x}" x2="${x}" y1="0" y2="${ar.length * rh}" stroke="#e2e2dc"/><text class="ax" x="${x}" y="${ar.length * rh + 18}" text-anchor="middle">${t}</text>` }).join('')}
+    ${ar.map((r, i) => { const w = r.n / top * (W - L - R), y = i * rh + 8; return `<text class="cl" x="0" y="${y + 16}">${r.x}</text><rect x="${L}" y="${y}" width="${w}" height="22" style="fill:${cols[i]}"/><text class="cv" x="${L + w + 8}" y="${y + 16}">${r.n}</text>` }).join('')}</svg>`
+  const cats = [['Masters', "Master's", 'var(--study)'], ['BCom', 'Undergraduate (B.Com)', 'var(--lead)'], ['Featured', 'Professional & builds', 'var(--work)']].map(([c, l, col]) => ({ l, col, n: D.projects.filter(p => p.cat === c).length }))
+  const tot = D.projects.length, Rr = 54, C = 2 * Math.PI * Rr; let acc = 0
+  $('donut').innerHTML = `<svg viewBox="0 0 150 150" role="img" aria-label="Projects by programme">${cats.map(x => { const len = x.n / tot * C, s = `<circle cx="75" cy="75" r="${Rr}" fill="none" style="stroke:${x.col}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 75 75)"/>`; acc += len; return s }).join('')}<text x="75" y="74" text-anchor="middle" style="font:900 26px var(--display);fill:#111">${tot}</text><text x="75" y="94" text-anchor="middle" class="ax">projects</text></svg>`
+  $('dleg').innerHTML = cats.map(x => `<div><i style="background:${x.col}"></i>${x.l}<b>${x.n}</b></div>`).join('')
+})()
+
+// ---------- page 2 ----------
+const txBtn = id => { const p = pj(id); return `<button type="button" class="tx" data-p="${p.id}"><span class="bul sm" style="background:var(--build)">P</span>${p.t.split(' — ')[0]}</button>` }
+$('stoplist').innerHTML = [...stations].sort((x, y) => y.y - x.y).map(s => `<article class="stop" id="${s.id}" data-lane="${s.L}" style="--c:${LINES[s.L].c}">
+  <div class="when"><span class="bul">${s.L}</span><span>${s.from}<br>${s.to}</span></div>
+  <div class="body"><div class="name">${s.name}</div><div class="role">${s.role}</div><div class="meta">${s.place} · ${s.kind}${s.note ? ' · ' + s.note : ''}</div>
+  <ul>${s.pts.map(x => `<li>${x}</li>`).join('')}</ul>
+  ${s.tx.length ? `<div class="transfers"><small>Transfer to ${s.tx.length} project${s.tx.length > 1 ? 's' : ''}</small>${s.tx.map(txBtn).join('')}</div>` : ''}</div>
+  <div class="kind" aria-hidden="true">${LINES[s.L].n}</div></article>`).join('')
+function applyLines() {
+  document.querySelectorAll('[data-line]').forEach(b => b.setAttribute('aria-pressed', on[b.dataset.line]))
+  document.querySelectorAll('.stop').forEach(el => el.hidden = !on[el.dataset.lane])
+  drawMap()
+}
+
+// ---------- page 4 ----------
+const catCol = { Masters: 'var(--study)', BCom: 'var(--lead)', Featured: 'var(--work)' }
+const flaps = s => `<span class="flaps" aria-label="${s}">${[...s].map(ch => `<span data-c="${ch === ' ' ? ' ' : ch}">${ch === ' ' ? ' ' : ch}</span>`).join('')}</span>`
+let filter = 'All'
+$('filters').innerHTML = ['All', 'Masters', 'BCom', 'Featured'].map(c => `<button type="button" data-f="${c}" aria-pressed="${c === 'All'}">${c === 'BCom' ? 'B.Com' : c === 'Masters' ? "Master's" : c === 'Featured' ? 'Professional' : 'All'}</button>`).join('')
+function board() {
+  const list = D.projects.filter(p => !SIDE.includes(p.id) && (filter === 'All' || p.cat === filter)).map(p => pj(p.id))
+  $('dep').innerHTML = list.map(p => `<button type="button" class="drow grid4" data-p="${p.id}"><span class="bul sm" style="background:${catCol[p.cat]}">${p.cat[0]}</span><span class="t"><b>${p.t}</b><span>${p.area} · ${p.kpiL}</span></span><span>${flaps(p.kpi)}</span><span class="sl hide-s">${p.deck ? p.deck.n + ' / ' + p.deck.total : '—'}</span></button>`).join('')
+  if (!reduce) spin()
+}
+const GLYPHS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$%'
+function spin() { document.querySelectorAll('#dep .flaps span').forEach((el, i) => { const target = el.dataset.c; if (target === ' ') return; let n = 0; const max = 4 + (i % 7); const t = setInterval(() => { el.textContent = ++n >= max ? target : GLYPHS[(Math.random() * GLYPHS.length) | 0]; if (n >= max) clearInterval(t) }, 45) }) }
+
+// ---------- page 5 ----------
+$('ctitle').textContent = V.ctitle
+$('targets').textContent = "I'm looking for procurement, inventory, supply-chain and operations or data-analytics roles in healthcare, pharma and construction, in the New York area or abroad, including the Gulf, Australia and Southeast Asia. I'm happy to relocate."
+$('mail').textContent = D.email
+$('cdl').innerHTML = [['Phone', D.phone], ['LinkedIn', D.linkedin], ['Based in', D.location], ['Languages', D.languages]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
+$('cardslot').innerHTML = `<div class="mc" role="img" aria-label="Contact card styled as a transit card"><div class="top"><span>${NYC ? 'MetroCard' : 'LineCard'}<small>DINESH LINE · UNLIMITED RIDE</small></span><img class="ph" src="dinesh.jpg" alt=""></div><div class="det"><b>${D.name}</b>${D.role}<br>${D.phone}<br>${D.email}</div></div>`
+$('also').innerHTML = `<b>My builds:</b>${['andybot', ...SIDE].map(id => `<a class="tx" href="${LINKS[id]}" target="_blank" rel="noopener"><span class="bul sm" style="background:var(--build)">P</span>${P(id).t} ↗</a>`).join('')}`
+$('copybtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(D.email); $('copied').textContent = 'Email copied' }
+  catch { const r = document.createRange(); r.selectNodeContents($('mail')); getSelection().removeAllRanges(); getSelection().addRange(r); $('copied').textContent = 'Selected — press Ctrl+C to copy' }
+}
+$('foot').innerHTML = `<span class="credit">Designed &amp; built by ${D.name} · © ${new Date().getFullYear()}</span><span>${V.foot}</span>`
+
+// ---------- pages as stops (hash routes) ----------
+const PAGES = [['map', 'Map'], ['stations', 'Stations'], ['departures', 'Departures'], ['contact', 'Contact']]
+$('nav').innerHTML = PAGES.map(([id, n]) => `<a href="#${id}" data-page="${id}"><i></i>${n}</a>`).join('')
+function show(id, target) {
+  if (!PAGES.some(p => p[0] === id)) id = 'map'
+  PAGES.forEach(([p]) => { $('p-' + p).hidden = p !== id })
+  document.querySelectorAll('[data-page]').forEach(a => a.setAttribute('aria-current', a.dataset.page === id ? 'page' : 'false'))
+  if (id === 'departures') board()
+  if (target) {
+    const el = $(target); if (el) { if (el.hidden) { on[el.dataset.lane] = true; applyLines() }
+      $('subnote').textContent = 'Opened from the map'; requestAnimationFrame(() => { el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 1800) }) }
+  } else { $('subnote').textContent = 'All stations, newest first'; window.scrollTo(0, 0) }
+}
+addEventListener('hashchange', () => show(location.hash.slice(1)))
+const setHH = () => document.documentElement.style.setProperty('--hh', $('hdr').offsetHeight + 'px')
+addEventListener('resize', setHH)
+
+// ---------- pointing-hand cursor (index finger up; hotspot at the fingertip) ----------
+const handSVG = `<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='#fff' stroke='#111' stroke-width='1.7' stroke-linejoin='round'><rect x='10.6' y='1.2' width='4.6' height='17' rx='2.3'/><rect x='15.2' y='11' width='4.2' height='8' rx='2.1'/><rect x='19.4' y='12.2' width='4' height='7.2' rx='2'/><rect x='23.4' y='13.6' width='3.6' height='6.2' rx='1.8'/><rect x='5.2' y='15' width='4.2' height='9' rx='2.1' transform='rotate(-35 7.3 19.5)'/><path d='M9.2 16.4h17.4v6.4a7.6 7.6 0 0 1-7.6 7.6h-2.2a7.6 7.6 0 0 1-7.6-7.6z'/></g></svg>`
+document.documentElement.style.setProperty('--hand', `url("data:image/svg+xml,${encodeURIComponent(handSVG)}") 12 1, pointer`)
+
+// ---------- project dialog ----------
+const dlg = $('dlg'); let cur = null, ci = 0
+function slide(i) { ci = (i + cur.deck.n) % cur.deck.n; $('cimg').src = D.slide(cur.deck.k, ci + 1); $('cimg').alt = `${cur.t} slide ${ci + 1}`; $('cnum').textContent = `Slide ${ci + 1} of ${cur.deck.n}`; document.querySelectorAll('.thumbs img').forEach((t, k) => t.setAttribute('aria-current', k === ci)) }
+function open(id) {
+  cur = pj(id); $('dt').textContent = cur.t
+  const prog = cur.cat === 'Masters' ? "Master's project" : cur.cat === 'BCom' ? 'Undergraduate project' : 'Professional / personal'
+  const txt = `<div class="txt"><div class="big">${cur.kpi}</div><div class="kl">${cur.kpiL}</div><p>${cur.one}</p><p class="tag">${prog} · ${cur.area}</p>${LINKS[id] ? `<a class="visit" href="${LINKS[id]}" target="_blank" rel="noopener">Visit ${cur.t} ↗</a><p class="tag" style="margin-top:8px">${LINKS[id].replace('https://', '').replace(/\/$/, '')}</p>` : ''}</div>`
+  if (cur.deck) {
+    $('db').className = 'db'
+    $('db').innerHTML = `<div><div class="car"><img id="cimg" alt=""><button type="button" class="p" aria-label="Previous slide">‹</button><button type="button" class="n" aria-label="Next slide">›</button></div>
+      <div class="ct"><span id="cnum"></span><span>${cur.deck.n < cur.deck.total ? `Full ${cur.deck.total}-slide deck on request: ${D.email}` : 'Full deck'}</span></div>
+      <div class="thumbs">${Array.from({ length: cur.deck.n }, (_, k) => `<img loading="lazy" src="${D.slide(cur.deck.k, k + 1)}" alt="Go to slide ${k + 1}" data-k="${k}">`).join('')}</div></div>${txt}`
+    slide(0)
+  } else { $('db').className = 'db solo'; $('db').innerHTML = txt }
+  dlg.showModal()
+}
+dlg.addEventListener('keydown', e => { if (!cur?.deck) return; if (e.key === 'ArrowRight') slide(ci + 1); if (e.key === 'ArrowLeft') slide(ci - 1) })
+$('close').onclick = () => dlg.close()
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() })
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const l = e.target.closest('[data-line]'); if (l) { on[l.dataset.line] = !on[l.dataset.line]; if (!Object.values(on).some(Boolean)) on[l.dataset.line] = true; applyLines(); return }
+  const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b === f)); board(); return }
+  const g = e.target.closest('[data-go]'); if (g) { history.replaceState(null, '', '#stations'); show('stations', g.dataset.go); return }
+  if (e.target.closest('#backmap')) { location.hash = 'map'; return }
+  if (e.target.closest('#totop')) { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return }
+  if (e.target.closest('.car .p')) return slide(ci - 1)
+  if (e.target.closest('.car .n')) return slide(ci + 1)
+  const th = e.target.closest('.thumbs img'); if (th) return slide(+th.dataset.k)
+  const p = e.target.closest('[data-p]'); if (p) open(p.dataset.p)
+})
+document.addEventListener('keydown', e => { const g = e.target.closest?.('.sx'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })) } })
+
+drawMap(); setHH(); show(location.hash.slice(1))
+</script>
+</body>
 </html>
